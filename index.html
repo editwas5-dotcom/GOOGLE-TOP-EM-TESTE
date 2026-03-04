@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Loja Teste</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0a0a0f; --surface: #13131a; --card: #1c1c28;
+    --border: #2a2a3d; --accent: #f5c842; --accent2: #e07b39;
+    --text: #f0eee8; --muted: #8886a0; --green: #4caf7d; --red: #e05c5c;
+  }
+  body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+
+  .bg-glow {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+    background:
+      radial-gradient(ellipse 60% 40% at 20% 10%, rgba(245,200,66,.08) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 35% at 80% 90%, rgba(224,123,57,.07) 0%, transparent 60%);
+  }
+
+  .page { display: none; position: relative; z-index: 1; }
+  .page.active { display: block; }
+
+  /* LOGIN */
+  #login-page {
+    min-height: 100vh; display: flex; align-items: center;
+    justify-content: center; padding: 2rem;
+  }
+  .login-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 24px; padding: 3rem 2.5rem;
+    width: 100%; max-width: 420px;
+    box-shadow: 0 40px 80px rgba(0,0,0,.5);
+    text-align: center; animation: fadeUp .6s ease both;
+  }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(30px); }
+    to   { opacity:1; transform:translateY(0); }
+  }
+  .store-logo {
+    font-family: 'Playfair Display', serif; font-size: 2rem; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+    margin-bottom: .3rem;
+  }
+  .store-tagline { color: var(--muted); font-size: .85rem; margin-bottom: 2.5rem; letter-spacing: .08em; text-transform: uppercase; }
+  .divider { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; color: var(--muted); font-size: .8rem; }
+  .divider::before, .divider::after { content:''; flex:1; height:1px; background:var(--border); }
+
+  .google-btn {
+    width: 100%; display: flex; align-items: center; justify-content: center; gap: .85rem;
+    background: #fff; color: #1f1f1f; border: none; border-radius: 12px;
+    padding: .9rem 1.5rem; font-family: 'DM Sans', sans-serif;
+    font-size: .95rem; font-weight: 600; cursor: pointer; transition: all .2s;
+    box-shadow: 0 4px 16px rgba(0,0,0,.3);
+  }
+  .google-btn:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,.4); }
+  .google-btn:disabled { opacity: .6; cursor: not-allowed; transform: none; }
+
+  #login-error { color: var(--red); font-size: .82rem; margin-top: 1rem; display: none; }
+
+  /* NAV */
+  nav {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2rem 2rem; border-bottom: 1px solid var(--border);
+    background: rgba(10,10,15,.8); backdrop-filter: blur(12px);
+    position: sticky; top: 0; z-index: 50;
+  }
+  .nav-logo {
+    font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 900;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  }
+  .nav-actions { display: flex; align-items: center; gap: .8rem; }
+  .user-chip {
+    display: flex; align-items: center; gap: .6rem;
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 50px; padding: .4rem .9rem .4rem .4rem; font-size: .82rem;
+  }
+  .user-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+  .user-av {
+    width: 28px; height: 28px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: .7rem; font-weight: 700; color: #fff; flex-shrink: 0;
+  }
+  .btn-admin {
+    background: var(--accent); color: #0a0a0f; border: none;
+    border-radius: 8px; padding: .5rem 1rem; font-size: .82rem;
+    font-weight: 700; cursor: pointer; transition: opacity .2s; display: none;
+  }
+  .btn-admin:hover { opacity: .85; }
+  .btn-logout {
+    background: none; border: 1px solid var(--border); color: var(--muted);
+    border-radius: 8px; padding: .5rem 1rem; font-size: .82rem; cursor: pointer; transition: all .2s;
+  }
+  .btn-logout:hover { border-color: var(--red); color: var(--red); }
+
+  /* HERO */
+  .hero { padding: 5rem 2rem 3rem; text-align: center; }
+  .hero-label {
+    display: inline-block; background: rgba(245,200,66,.12); color: var(--accent);
+    border: 1px solid rgba(245,200,66,.3); border-radius: 50px;
+    padding: .35rem 1rem; font-size: .75rem; font-weight: 600;
+    letter-spacing: .08em; text-transform: uppercase; margin-bottom: 1.5rem;
+  }
+  .hero h1 { font-family:'Playfair Display',serif; font-size: clamp(2.5rem,6vw,4rem); font-weight:900; line-height:1.15; margin-bottom:1rem; }
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); max-width: 500px; margin: 0 auto 2rem; line-height: 1.6; }
+
+  /* PRODUCTS */
+  .section { padding: 2rem 2rem 4rem; max-width: 1200px; margin: 0 auto; }
+  .section-title { font-family:'Playfair Display',serif; font-size:1.6rem; font-weight:700; margin-bottom:1.5rem; }
+  .products-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(240px,1fr)); gap: 1.25rem; }
+  .product-card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 16px; overflow: hidden; transition: transform .2s, box-shadow .2s; cursor: pointer;
+  }
+  .product-card:hover { transform: translateY(-4px); box-shadow: 0 16px 40px rgba(0,0,0,.4); }
+  .product-img { height: 180px; display: flex; align-items: center; justify-content: center; font-size: 4rem; }
+  .product-body { padding: 1rem; }
+  .product-name { font-weight: 600; margin-bottom: .3rem; font-size: .95rem; }
+  .product-desc { color: var(--muted); font-size: .8rem; margin-bottom: .8rem; line-height: 1.5; }
+  .product-footer { display: flex; align-items: center; justify-content: space-between; }
+  .product-price { font-weight: 700; font-size: 1.05rem; color: var(--accent); }
+  .btn-cart {
+    background: var(--accent); color: #0a0a0f; border: none;
+    border-radius: 8px; padding: .45rem .9rem; font-size: .8rem; font-weight: 700; cursor: pointer;
+  }
+  .btn-cart:hover { opacity: .8; }
+
+  /* ADMIN */
+  #admin-page { min-height: 100vh; padding: 2rem; max-width: 1000px; margin: 0 auto; }
+  .admin-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:2rem; flex-wrap:wrap; gap:1rem; }
+  .admin-header h1 { font-family:'Playfair Display',serif; font-size:1.8rem; font-weight:900; }
+  .back-btn {
+    background:none; border:1px solid var(--border); color:var(--muted);
+    border-radius:8px; padding:.5rem 1rem; font-size:.82rem; cursor:pointer; transition:all .2s;
+  }
+  .back-btn:hover { border-color:var(--accent); color:var(--accent); }
+  .stats-row { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:1rem; margin-bottom:2rem; }
+  .stat-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1.2rem; }
+  .stat-label { color:var(--muted); font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; margin-bottom:.4rem; }
+  .stat-value { font-size:1.8rem; font-weight:700; }
+  .stat-value.green { color:var(--green); }
+  .stat-value.yellow { color:var(--accent); }
+  .table-card { background:var(--card); border:1px solid var(--border); border-radius:16px; overflow:hidden; }
+  .table-header { padding:1.2rem 1.5rem; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; }
+  .table-header h2 { font-size:1rem; font-weight:600; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; padding:.85rem 1.5rem; font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); border-bottom:1px solid var(--border); background:rgba(255,255,255,.02); }
+  td { padding:.9rem 1.5rem; border-bottom:1px solid rgba(255,255,255,.04); font-size:.88rem; }
+  tr:last-child td { border-bottom:none; }
+  tr:hover td { background:rgba(255,255,255,.02); }
+  .badge { display:inline-block; border-radius:50px; padding:.2rem .7rem; font-size:.72rem; font-weight:600; }
+  .badge.new { background:rgba(76,175,125,.15); color:var(--green); }
+  .badge.ret { background:rgba(245,200,66,.12); color:var(--accent); }
+  .empty-state { text-align:center; padding:3rem; color:var(--muted); font-size:.9rem; }
+
+  /* TOAST */
+  .toast {
+    position:fixed; bottom:2rem; right:2rem;
+    background:var(--card); border:1px solid var(--green);
+    border-radius:12px; padding:.9rem 1.4rem; font-size:.85rem;
+    box-shadow:0 8px 24px rgba(0,0,0,.4); z-index:200;
+    animation:slideIn .3s ease; display:none;
+  }
+  .toast.show { display:block; }
+  @keyframes slideIn { from{opacity:0;transform:translateX(30px)} to{opacity:1;transform:translateX(0)} }
+
+  /* LOADING */
+  .loading-overlay {
+    position:fixed; inset:0; background:rgba(10,10,15,.9);
+    display:none; align-items:center; justify-content:center;
+    z-index:300; flex-direction:column; gap:1rem;
+  }
+  .loading-overlay.show { display:flex; }
+  .spinner {
+    width:40px; height:40px; border:3px solid var(--border);
+    border-top-color:var(--accent); border-radius:50%;
+    animation:spin .8s linear infinite;
+  }
+  @keyframes spin { to{transform:rotate(360deg)} }
+
+  @media(max-width:600px) {
+    nav { padding:1rem; }
+    .nav-actions { gap:.5rem; }
+    th,td { padding:.7rem 1rem; }
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-glow"></div>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loading">
+  <div class="spinner"></div>
+  <span style="color:var(--muted);font-size:.9rem">Entrando com Google...</span>
+</div>
+
+<!-- LOGIN -->
+<div id="login-page" class="page active">
+  <div class="login-card">
+    <div class="store-logo">Minha Loja</div>
+    <div class="store-tagline">Sua loja favorita online</div>
+    <p style="color:var(--muted);font-size:.9rem;margin-bottom:2rem;line-height:1.6">
+      Faça login para acessar sua conta e acompanhar seus pedidos.
+    </p>
+    <div class="divider">Entrar com</div>
+    <button class="google-btn" id="google-login-btn" onclick="loginGoogle()">
+      <svg width="20" height="20" viewBox="0 0 48 48">
+        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.18 1.48-4.97 2.31-8.16 2.31-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+      </svg>
+      Continuar com Google
+    </button>
+    <div id="login-error">❌ Erro ao fazer login. Tente novamente.</div>
+    <p style="color:var(--muted);font-size:.75rem;margin-top:1.8rem;line-height:1.5">
+      Ao entrar, você concorda com nossos <span style="color:var(--accent)">Termos de Uso</span> e
+      <span style="color:var(--accent)">Política de Privacidade</span>.
+    </p>
+  </div>
+</div>
+
+<!-- STORE -->
+<div id="store-page" class="page">
+  <nav>
+    <div class="nav-logo">Minha Loja</div>
+    <div class="nav-actions">
+      <div class="user-chip">
+        <img id="nav-photo" src="" alt="" style="display:none">
+        <div class="user-av" id="nav-av" style="background:#e07b39">?</div>
+        <span id="nav-name">Usuário</span>
+      </div>
+      <button class="btn-admin" id="admin-btn" onclick="goAdmin()">⚙ Admin</button>
+      <button class="btn-logout" onclick="logout()">Sair</button>
+    </div>
+  </nav>
+  <div class="hero">
+    <div class="hero-label">✦ Novidades da semana</div>
+    <h1>Bem-vindo à<br><span>Minha Loja</span></h1>
+    <p>Os melhores produtos com entrega rápida e preços incríveis. Aproveite as ofertas exclusivas!</p>
+  </div>
+  <div class="section">
+    <div class="section-title">Produtos em Destaque</div>
+    <div class="products-grid">
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#1c1c28,#2a2a3d)">👟</div>
+        <div class="product-body">
+          <div class="product-name">Tênis Casual Premium</div>
+          <div class="product-desc">Conforto e estilo para o dia a dia, solado antiderrapante.</div>
+          <div class="product-footer">
+            <div class="product-price">R$ 249,90</div>
+            <button class="btn-cart" onclick="showToast('Tênis adicionado ao carrinho!')">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#1a2a1c,#2a3d2a)">🎧</div>
+        <div class="product-body">
+          <div class="product-name">Fone Bluetooth Pro</div>
+          <div class="product-desc">Som cristalino, cancelamento de ruído ativo e 30h de bateria.</div>
+          <div class="product-footer">
+            <div class="product-price">R$ 399,00</div>
+            <button class="btn-cart" onclick="showToast('Fone adicionado ao carrinho!')">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#2a1c1a,#3d2a28)">⌚</div>
+        <div class="product-body">
+          <div class="product-name">Smartwatch Sport</div>
+          <div class="product-desc">Monitor cardíaco, GPS integrado e resistente à água 50m.</div>
+          <div class="product-footer">
+            <div class="product-price">R$ 599,90</div>
+            <button class="btn-cart" onclick="showToast('Smartwatch adicionado!')">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#1c1a2a,#2a283d)">💻</div>
+        <div class="product-body">
+          <div class="product-name">Mochila Executiva</div>
+          <div class="product-desc">Compartimento para notebook até 15", USB lateral integrada.</div>
+          <div class="product-footer">
+            <div class="product-price">R$ 179,90</div>
+            <button class="btn-cart" onclick="showToast('Mochila adicionada!')">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#2a281c,#3d3a28)">📷</div>
+        <div class="product-body">
+          <div class="product-name">Câmera Instantânea</div>
+          <div class="product-desc">Impressão na hora, filtros divertidos e design retrô.</div>
+          <div class="product-footer">
+            <div class="product-price">R$ 329,00</div>
+            <button class="btn-cart" onclick="showToast('Câmera adicionada!')">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+      <div class="product-card">
+        <div class="product-img" style="background:linear-gradient(135deg,#1c2a28,#283d3a)">🌿</div>
+        <div class="product-body">
+          <div class="product-name">Kit Skincare Natural</div>
+          <div class="product-desc">Hidratante, sérum e protetor solar 100% naturais e veganos.</div>
+          <div class="product-footer">
+            <div class="product-price">R$ 149,90</div>
+            <button class="btn-cart" onclick="showToast('Kit adicionado!')">+ Carrinho</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ADMIN -->
+<div id="admin-page" class="page">
+  <div class="admin-header">
+    <div>
+      <h1>⚙ Painel Admin</h1>
+      <p style="color:var(--muted);font-size:.85rem;margin-top:.3rem">Usuários cadastrados via Google</p>
+    </div>
+    <button class="back-btn" onclick="goStore()">← Voltar à Loja</button>
+  </div>
+  <div class="stats-row" id="stats-row"></div>
+  <div class="table-card">
+    <div class="table-header">
+      <h2>Lista de Usuários</h2>
+      <span id="user-count" style="color:var(--muted);font-size:.82rem"></span>
+    </div>
+    <div id="users-table-wrap"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<!-- Firebase SDK -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
+  import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
+  import { getFirestore, doc, setDoc, getDoc, collection, getDocs, serverTimestamp }
+    from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
+
+  // ── Config Firebase ──────────────────────────────────
+  const firebaseConfig = {
+    apiKey: "AIzaSyA6o_B_CyatFID4NaivAbF6c-y2sDGmd7U",
+    authDomain: "minha-loja-teste.firebaseapp.com",
+    projectId: "minha-loja-teste",
+    storageBucket: "minha-loja-teste.firebasestorage.app",
+    messagingSenderId: "130505223000",
+    appId: "1:130505223000:web:60ba4f22f18754a2e8d32d",
+    measurementId: "G-LED77XZ5WZ"
+  };
+
+  const OWNER_EMAIL = "editwas@gmail.com"; // 👈 SEU email — troque se quiser
+
+  const app  = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+  const db   = getFirestore(app);
+  const provider = new GoogleAuthProvider();
+
+  // ── Helpers ──────────────────────────────────────────
+  const COLORS = ['#e07b39','#4285f4','#ea4335','#34a853','#9c27b0','#00bcd4'];
+  function colorFor(email) {
+    let h = 0; for (let c of email) h = (h*31 + c.charCodeAt(0)) & 0xffff;
+    return COLORS[h % COLORS.length];
+  }
+  function initials(name) {
+    return (name||'?').split(' ').map(w=>w[0]).join('').toUpperCase().slice(0,2);
+  }
+
+  function showPage(id) {
+    document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+  }
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = '✓ ' + msg; t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'), 2500);
+  }
+  window.showToast = showToast;
+
+  function loading(on) {
+    document.getElementById('loading').classList.toggle('show', on);
+  }
+
+  // ── Login ─────────────────────────────────────────────
+  // Verifica retorno do redirect
+  loading(true);
+  getRedirectResult(auth).catch(e => {
+    loading(false);
+    document.getElementById('login-error').style.display = 'block';
+  });
+
+  window.loginGoogle = async () => {
+    document.getElementById('login-error').style.display = 'none';
+    document.getElementById('google-login-btn').disabled = true;
+    loading(true);
+    await signInWithRedirect(auth, provider);
+  };
+
+  window.logout = async () => {
+    await signOut(auth);
+  };
+
+  // ── Auth state ────────────────────────────────────────
+  onAuthStateChanged(auth, async (user) => {
+    loading(false);
+    if (user) {
+      // Salva usuário no Firestore
+      const ref = doc(db, "usuarios", user.uid);
+      const snap = await getDoc(ref);
+      const now = new Date().toLocaleString('pt-BR');
+      if (!snap.exists()) {
+        await setDoc(ref, {
+          nome: user.displayName,
+          email: user.email,
+          foto: user.photoURL || '',
+          primeiroAcesso: now,
+          visitas: 1,
+          uid: user.uid
+        });
+      } else {
+        await setDoc(ref, {
+          visitas: (snap.data().visitas || 1) + 1,
+          ultimoAcesso: now
+        }, { merge: true });
+      }
+
+      // Atualiza nav
+      const photo = document.getElementById('nav-photo');
+      const av    = document.getElementById('nav-av');
+      if (user.photoURL) {
+        photo.src = user.photoURL; photo.style.display = 'block'; av.style.display = 'none';
+      } else {
+        av.textContent = initials(user.displayName);
+        av.style.background = colorFor(user.email);
+        photo.style.display = 'none'; av.style.display = 'flex';
+      }
+      document.getElementById('nav-name').textContent = (user.displayName||'').split(' ')[0];
+
+      const isOwner = user.email === OWNER_EMAIL;
+      document.getElementById('admin-btn').style.display = isOwner ? 'block' : 'none';
+
+      showPage('store-page');
+    } else {
+      showPage('login-page');
+      document.getElementById('google-login-btn').disabled = false;
+    }
+  });
+
+  // ── Admin ─────────────────────────────────────────────
+  window.goAdmin = async () => {
+    if (auth.currentUser?.email !== OWNER_EMAIL) return;
+    showPage('admin-page');
+
+    const snap = await getDocs(collection(db, "usuarios"));
+    const users = [];
+    snap.forEach(d => users.push(d.data()));
+
+    const total = users.length;
+    const today = new Date().toLocaleDateString('pt-BR');
+    const todayNew = users.filter(u => u.primeiroAcesso?.startsWith(today)).length;
+    const totalVisits = users.reduce((s,u)=>s+(u.visitas||1),0);
+
+    document.getElementById('stats-row').innerHTML = `
+      <div class="stat-card"><div class="stat-label">Total usuários</div><div class="stat-value yellow">${total}</div></div>
+      <div class="stat-card"><div class="stat-label">Novos hoje</div><div class="stat-value green">${todayNew}</div></div>
+      <div class="stat-card"><div class="stat-label">Total visitas</div><div class="stat-value">${totalVisits}</div></div>
+    `;
+
+    document.getElementById('user-count').textContent = `${total} usuário${total!==1?'s':''}`;
+
+    if (!total) {
+      document.getElementById('users-table-wrap').innerHTML = '<div class="empty-state">Nenhum usuário ainda.</div>';
+      return;
+    }
+
+    document.getElementById('users-table-wrap').innerHTML = `
+      <table>
+        <thead><tr>
+          <th>Usuário</th><th>E-mail</th><th>1º Acesso</th><th>Visitas</th><th>Status</th>
+        </tr></thead>
+        <tbody>
+          ${users.map(u => `
+          <tr>
+            <td>
+              <div style="display:flex;align-items:center;gap:.6rem">
+                ${u.foto
+                  ? `<img src="${u.foto}" style="width:32px;height:32px;border-radius:50%;object-fit:cover">`
+                  : `<div style="width:32px;height:32px;border-radius:50%;background:${colorFor(u.email)};display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;color:#fff">${initials(u.nome)}</div>`
+                }
+                ${u.nome}
+              </div>
+            </td>
+            <td style="color:var(--muted)">${u.email}</td>
+            <td style="color:var(--muted);font-size:.8rem">${u.primeiroAcesso||'—'}</td>
+            <td>${u.visitas||1}</td>
+            <td><span class="badge ${u.visitas<=1?'new':'ret'}">${u.visitas<=1?'Novo':'Retornou'}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`;
+  };
+
+  window.goStore = () => showPage('store-page');
+</script>
+</body>
+</html>
